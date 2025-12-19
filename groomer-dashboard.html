@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Groomer Dashboard - BestBuddies Pet Grooming</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/groomer-dashboard.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="logo" href="index.html">
+        <img src="assets/logo.png" alt="BestBuddies logo" class="logo-mark">
+        <div class="logo-text">
+          <span class="logo-wordmark">BestBuddies Pet Grooming</span>
+        </div>
+      </a>
+      <div class="groomer-nav-right">
+        <a href="#" onclick="logout(event)" class="groomer-logout-btn">Logout</a>
+        <button class="menu-toggle groomer-header-menu" aria-label="Toggle menu" onclick="toggleGroomerSidebar()">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="container-lg" id="groomerDashboard">
+      <div class="groomer-layout">
+        <!-- Sidebar -->
+        <div class="groomer-sidebar" id="groomerSidebar">
+          <div class="groomer-sidebar-header">
+            <h3>🧑‍⚕️ Groomer Panel</h3>
+            <button class="groomer-sidebar-close" onclick="toggleGroomerSidebar()">×</button>
+          </div>
+          
+          <ul class="groomer-sidebar-menu">
+            <li>
+              <a href="#" data-view="overview" class="active" onclick="showGroomerView('overview')">
+                🏠 Dashboard
+              </a>
+            </li>
+            <li>
+              <a href="#" data-view="bookings" onclick="showGroomerView('bookings')">
+                📋 My Bookings
+              </a>
+            </li>
+            <li>
+              <a href="#" data-view="calendar" onclick="showGroomerView('calendar')">
+                🗓️ Calendar
+              </a>
+            </li>
+            <li>
+              <a href="#" data-view="absence" onclick="showGroomerView('absence')">
+                📄 Request Time Off
+              </a>
+            </li>
+            <li>
+              <a href="#" data-view="history" onclick="showGroomerView('history')">
+                📜 Absence History
+              </a>
+            </li>
+            <li>
+              <a href="#" data-view="profile" onclick="showGroomerView('profile')">
+                👤 Profile & Settings
+              </a>
+            </li>
+          </ul>
+          
+          <!-- Quick Stats in Sidebar -->
+          <div class="groomer-sidebar-stats">
+            <h4>Today's Summary</h4>
+            <div class="sidebar-stat">
+              <span class="stat-label">Assigned Today</span>
+              <span class="stat-value" id="sidebarTodayCount">0</span>
+            </div>
+            <div class="sidebar-stat">
+              <span class="stat-label">Completed Today</span>
+              <span class="stat-value" id="sidebarCompletedCount">0</span>
+            </div>
+          </div>
+          
+          <!-- Next Day Off -->
+          <div class="groomer-sidebar-panel">
+            <h4>📅 Next Day Off</h4>
+            <p id="sidebarNextDayOff">No upcoming day-off</p>
+          </div>
+          
+          <!-- Logout Button - Mobile Only -->
+          <div class="groomer-sidebar-logout-mobile">
+            <a href="#" onclick="logout(event)" class="logout-btn">
+              🚪 Logout
+            </a>
+          </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="groomer-main-content">
+          <!-- Overview View -->
+          <div class="groomer-view" id="view-overview">
+            <div class="dashboard-header" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(222, 222, 222, 0.7)); border: none;">
+              <div>
+                <h1 class="dashboard-title" style="margin-bottom: 0.5rem;">
+                  🧑‍⚕️ Hello, <span id="groomerWelcomeName">Groomer</span>
+                </h1>
+                <p style="color: var(--gray-600); font-size: 1.125rem;">
+                  Submit absence requests and stay updated with the team's schedule.
+                </p>
+              </div>
+              <div class="badge badge-info" id="nextDayOffBadge">No upcoming day-off</div>
+            </div>
+
+            <div class="stats-grid" id="groomerStats" style="margin-top: 2rem;"></div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions" style="margin-top: 2rem;">
+              <h3 style="margin-bottom: 1rem;">Quick Actions</h3>
+              <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <button class="btn btn-outline quick-action-btn" data-view="bookings" onclick="showGroomerView('bookings')">📋 View My Bookings</button>
+                <button class="btn btn-outline quick-action-btn" data-view="absence" onclick="showGroomerView('absence')">📄 Request Time Off</button>
+                <button class="btn btn-outline quick-action-btn" data-view="calendar" onclick="showGroomerView('calendar')">🗓️ View Calendar</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Bookings View -->
+          <div class="groomer-view" id="view-bookings" style="display: none;">
+            <div class="view-header">
+              <h2>📋 My Bookings</h2>
+              <p style="color: var(--gray-600);">See each customer's selected package, weight tier, add-ons, and estimated price.</p>
+            </div>
+            <div class="bookings-scroll-wrapper">
+              <div id="groomerBookingsContainer"></div>
+            </div>
+          </div>
+          
+          <!-- Calendar View -->
+          <div class="groomer-view" id="view-calendar" style="display: none;">
+            <div class="view-header">
+              <h2>🗓️ Calendar</h2>
+              <p style="color: var(--gray-600);">View your schedule and team absences.</p>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <div id="groomerCalendar"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Request Time Off View -->
+          <div class="groomer-view" id="view-absence" style="display: none;">
+            <div class="view-header">
+              <h2>📄 Request Time Off</h2>
+              <p style="color: var(--gray-600);">Submit your absence request for approval.</p>
+            </div>
+            <div class="absence-form-layout">
+              <!-- Left side - Form fields -->
+              <div class="absence-form-left">
+                <div class="card">
+                  <div class="card-body">
+                    <form id="absenceForm">
+                      <div class="form-group">
+                        <label for="absenceReason" class="form-label">Reason</label>
+                        <textarea id="absenceReason" class="form-input" placeholder="Tell us why you need to be absent" rows="2" required></textarea>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label">Proof (image or PDF)</label>
+                        <input type="file" id="absenceProof" class="form-input" accept="image/*,.pdf">
+                        <small class="text-muted">Optional but recommended for approvals.</small>
+                      </div>
+                      <button class="btn btn-primary" type="submit" style="width: 100%;">Submit Request</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+              <!-- Right side - Calendar -->
+              <div class="absence-form-right">
+                <div class="card">
+                  <div class="card-body">
+                    <div class="form-group">
+                      <label class="form-label">Select Date of Absence</label>
+                      <div id="absenceCalendarPicker"></div>
+                      <input type="hidden" id="absenceDate" required>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Absence History View -->
+          <div class="groomer-view" id="view-history" style="display: none;">
+            <div class="view-header">
+              <h2>📜 Absence History</h2>
+              <p style="color: var(--gray-600);">View your past absence requests and their status.</p>
+            </div>
+            <div id="absenceHistory"></div>
+          </div>
+          
+          <!-- Profile View -->
+          <div class="groomer-view" id="view-profile" style="display: none;">
+            <div class="view-header">
+              <h2>👤 Profile & Settings</h2>
+              <p style="color: var(--gray-600);">Update your profile information and password.</p>
+            </div>
+            
+            <div class="grid grid-2" style="gap: 1.5rem;">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">👤 Profile & Skills</h3>
+                </div>
+                <div class="card-body">
+                  <form id="groomerProfileForm">
+                    <div class="form-group">
+                      <label for="groomerName" class="form-label">Name</label>
+                      <input type="text" id="groomerName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="groomerSpecialty" class="form-label">Specialty / Skills</label>
+                      <textarea id="groomerSpecialty" class="form-textarea" rows="3" placeholder="e.g., Creative trims, Double-coat care, Cat whisperer, Senior pets"></textarea>
+                      <small class="form-hint">Describe your grooming skills and specialties</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Update Profile</button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">🔐 Change Password</h3>
+                </div>
+                <div class="card-body">
+                  <form id="groomerPasswordForm">
+                    <div class="form-group">
+                      <label for="groomerCurrentPassword" class="form-label">Current Password</label>
+                      <input type="password" id="groomerCurrentPassword" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="groomerNewPassword" class="form-label">New Password</label>
+                      <input type="password" id="groomerNewPassword" class="form-input" minlength="6" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="groomerConfirmPassword" class="form-label">Confirm New Password</label>
+                      <input type="password" id="groomerConfirmPassword" class="form-input" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Update Password</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div><!-- End groomer-main-content -->
+      </div><!-- End groomer-layout -->
+    </div>
+  </main>
+  
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="groomer-sidebar-overlay" id="groomerSidebarOverlay" onclick="toggleGroomerSidebar()"></div>
+
+  <!-- Floating Back Button (Mobile Only) -->
+  <button class="floating-back-btn" id="floatingBackBtn" onclick="showGroomerView('overview')">
+    ←
+  </button>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2025 Yen's Pet Shop. All rights reserved.</p>
+      <p style="margin-top: 0.5rem; font-size: 0.9rem;">📞 0951 986 5882 | ✉️ yenspetshop@gmail.com</p>
+    </div>
+  </footer>
+
+  <div id="modalRoot"></div>
+
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/firebase-db.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/custom-alert.js"></script>
+  <script type="module" src="js/auth.js"></script>
+  <script src="js/groomer.js"></script>
+</body>
+</html>
